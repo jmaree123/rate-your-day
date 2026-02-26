@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#FAFAFA">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Rate Your Day</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #FAFAFA;
+      --text: #1A1A1A;
+      --text-secondary: #666666;
+      --text-tertiary: #999999;
+      --accent: #6EB89E;
+      --accent-hover: #5DAF7E;
+      --accent-glow: rgba(110, 184, 158, 0.15);
+      --accent-dim: rgba(110, 184, 158, 0.5);
+      --danger: #F87171;
+      --danger-glow: rgba(248, 113, 113, 0.15);
+      --panel-bg: #FFFFFF;
+      --input-bg: #F0F0F0;
+      --input-border: #E0E0E0;
+      --input-focus: #6EB89E;
+      --toggle-off: #CCCCCC;
+      --toggle-on: #6EB89E;
+      --divider: #E5E5E5;
+      --card-bg: rgba(0, 0, 0, 0.02);
+      --card-border: rgba(0, 0, 0, 0.06);
+      --btn-bg: rgba(0, 0, 0, 0.03);
+      --btn-hover: rgba(110, 184, 158, 0.08);
+      --rating-color: #C4B86E;
+    }
+
+    .dark {
+      --bg: #1A1A1A;
+      --text: #F0F0F0;
+      --text-secondary: #999999;
+      --text-tertiary: #666666;
+      --accent: #6EB89E;
+      --accent-hover: #7EC9AE;
+      --accent-glow: rgba(110, 184, 158, 0.2);
+      --accent-dim: rgba(110, 184, 158, 0.5);
+      --danger: #F87171;
+      --danger-glow: rgba(248, 113, 113, 0.2);
+      --panel-bg: #242424;
+      --input-bg: #2A2A2A;
+      --input-border: #3A3A3A;
+      --input-focus: #6EB89E;
+      --toggle-off: #555555;
+      --toggle-on: #6EB89E;
+      --divider: #333333;
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --card-border: rgba(255, 255, 255, 0.06);
+      --btn-bg: rgba(255, 255, 255, 0.04);
+      --btn-hover: rgba(110, 184, 158, 0.1);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.4s, color 0.4s;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── Screens ── */
+    .screen {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+    }
+    .screen[hidden] { display: none; }
+
+    .screen-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    /* ── Nav Buttons ── */
+    .nav-btn {
+      position: fixed;
+      top: 16px;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 10px;
+      border-radius: 12px;
+      transition: color 0.2s, background 0.2s, border-color 0.2s;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .nav-btn:hover {
+      color: var(--text);
+      background: var(--btn-hover);
+      border-color: var(--accent-dim);
+    }
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+    .nav-btn[hidden] { display: none; }
+
+    .settings-btn { right: 16px; }
+    .history-btn { left: 16px; }
+
+    /* ── Onboarding ── */
+    #onboarding { gap: 0; }
+
+    .onboard-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+      width: 100%;
+      max-width: 340px;
+      animation: fadeIn 0.4s ease;
+    }
+    .onboard-step[hidden] { display: none; }
+
+    .onboard-title {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      color: var(--text);
+    }
+
+    .onboard-subtitle {
+      font-size: 17px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-width: 300px;
+    }
+
+    .onboard-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .time-row label {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .time-input {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 16px;
+      font-family: inherit;
+      -webkit-appearance: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: auto;
+    }
+    .time-input:focus {
+      outline: none;
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .time-row-with-toggle {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      gap: 12px;
+    }
+    .time-row-with-toggle .time-row {
+      flex: 1;
+      transition: opacity 0.3s;
+    }
+    .time-row-with-toggle .time-row.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .time-row-with-toggle .toggle {
+      flex-shrink: 0;
+    }
+
+    /* ── Primary Button ── */
+    .primary-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 48px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      letter-spacing: 0.3px;
+      width: 100%;
+      max-width: 300px;
+    }
+    .primary-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .primary-btn:not(:disabled):hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+    .primary-btn:not(:disabled):active {
+      transform: translateY(0);
+    }
+
+    /* ── Secondary Button ── */
+    .secondary-btn {
+      background: none;
+      color: var(--text-tertiary);
+      border: none;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .secondary-btn:hover {
+      color: var(--text-secondary);
+    }
+
+    /* ── Rating Screen ── */
+    .prompt-text {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    .rating-display {
+      font-size: 96px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      transition: color 0.3s;
+      color: var(--rating-color);
+    }
+
+    .slider-container {
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-tertiary);
+      font-weight: 500;
+      padding: 0 2px;
+    }
+
+    .rating-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      outline: none;
+      transition: background 0.15s;
+      background: var(--input-bg);
+    }
+
+    .rating-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--panel-bg);
+      border: 3px solid var(--rating-color);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .rating-slider::-webkit-slider-thumb:hover {
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+    }
+    .rating-slider::-webkit-slider-thumb:active {
+      transform: scale(1.1);
+      box-shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .rating-slider::-moz-range-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--panel-bg);
+      border: 3px solid var(--rating-color);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .rating-slider::-moz-range-track {
+      height: 8px;
+      border-radius: 4px;
+      background: transparent;
+    }
+
+    .note-input {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 2px solid var(--input-border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 16px;
+      font-family: inherit;
+      text-align: center;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+    .note-input:focus {
+      outline: none;
+      border-color: var(--rating-color);
+      box-shadow: 0 0 0 4px rgba(110, 184, 158, 0.1);
+    }
+    .note-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .save-btn {
+      background: var(--rating-color);
+      color: #000;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 48px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s, background-color 0.3s, color 0.3s;
+      letter-spacing: 0.3px;
+      width: 100%;
+      max-width: 300px;
+    }
+    .save-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+    .save-btn:active {
+      transform: translateY(0);
+    }
+
+    /* ── History Overlay (Calendar) ── */
+    .history-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.3s;
+    }
+    .history-overlay[hidden] { display: none; }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--divider);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .calendar-nav-btn {
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 10px;
+      transition: color 0.2s, background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .calendar-nav-btn:hover {
+      color: var(--text);
+      background: var(--btn-hover);
+    }
+    .calendar-nav-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .calendar-month-label {
+      font-size: 18px;
+      font-weight: 700;
+      min-width: 180px;
+      text-align: center;
+    }
+
+    .history-close {
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 10px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .history-close:hover {
+      color: var(--text);
+      background: var(--btn-hover);
+    }
+
+    .calendar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 16px 24px;
+      -webkit-overflow-scrolling: touch;
+      max-width: 500px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      padding: 12px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      padding: 4px 0;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .calendar-day:active {
+      transform: scale(0.92);
+    }
+    .calendar-day.empty {
+      cursor: default;
+    }
+    .calendar-day.today {
+      box-shadow: inset 0 0 0 2px var(--text);
+    }
+    .calendar-day.no-entry {
+      background: var(--card-bg);
+      color: var(--text-tertiary);
+    }
+    .calendar-day.future {
+      background: none;
+      color: var(--text-tertiary);
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .calendar-average {
+      text-align: center;
+      padding: 20px 0 8px;
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+    .calendar-average strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* ── Day Detail Modal ── */
+    .detail-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+    }
+    .detail-overlay[hidden] { display: none; }
+
+    .detail-dialog {
+      background: var(--panel-bg);
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 320px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .detail-date {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .detail-rating {
+      font-size: 56px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .detail-note {
+      font-size: 15px;
+      color: var(--text-secondary);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    .detail-close {
+      padding: 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--text);
+      transition: background 0.2s;
+    }
+    .detail-close:hover {
+      background: var(--card-bg);
+    }
+
+    /* ── Settings Panel ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+      z-index: 20;
+    }
+    .overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(340px, 88vw);
+      background: var(--panel-bg);
+      border-left: 1px solid var(--divider);
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 30;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      overflow-y: auto;
+    }
+    .panel.open {
+      transform: translateX(0);
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .panel-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 10px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .panel-close:hover {
+      color: var(--text);
+      background: var(--btn-hover);
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-tertiary);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .setting-label {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    /* ── Toggle Switch ── */
+    .toggle {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--toggle-off);
+      border-radius: 14px;
+      transition: background 0.3s;
+    }
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .toggle input:checked + .toggle-slider {
+      background: var(--toggle-on);
+    }
+    .toggle input:checked + .toggle-slider::before {
+      transform: translateX(22px);
+    }
+
+    /* ── Danger Button ── */
+    .danger-btn {
+      background: none;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      width: 100%;
+    }
+    .danger-btn:hover {
+      background: var(--danger-glow);
+    }
+
+    /* ── Notification Status ── */
+    .notif-status {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-style: italic;
+    }
+    .notif-status:empty { display: none; }
+
+    /* ── Confirm Dialog ── */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+    }
+    .confirm-overlay[hidden] { display: none; }
+
+    .confirm-dialog {
+      background: var(--panel-bg);
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 320px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .confirm-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .confirm-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .confirm-cancel {
+      flex: 1;
+      padding: 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--text);
+      transition: background 0.2s;
+    }
+    .confirm-cancel:hover { background: var(--card-bg); }
+
+    .confirm-delete {
+      flex: 1;
+      padding: 12px;
+      background: var(--danger);
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      color: #FFF;
+      transition: opacity 0.2s;
+    }
+    .confirm-delete:hover { opacity: 0.9; }
+
+    /* ── Post-Save View ── */
+    .rating-input { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; }
+    .rating-input[hidden] { display: none; }
+
+    .post-save {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+      animation: fadeIn 0.4s ease;
+    }
+    .post-save[hidden] { display: none; }
+
+    .post-save-status {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.5px;
+    }
+
+    .post-save-rating {
+      font-size: 64px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .quote-card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--rating-color);
+      border-radius: 12px;
+      padding: 20px 20px 20px 20px;
+      text-align: left;
+    }
+
+    .quote-text {
+      font-size: 15px;
+      font-style: italic;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .post-save-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+
+    /* ── Animation ── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .screen-content { animation: fadeIn 0.4s ease; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Nav Buttons ── -->
+  <button class="nav-btn history-btn" id="historyBtn" aria-label="History" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+      <line x1="16" y1="2" x2="16" y2="6"></line>
+      <line x1="8" y1="2" x2="8" y2="6"></line>
+      <line x1="3" y1="10" x2="21" y2="10"></line>
+    </svg>
+  </button>
+
+  <button class="nav-btn settings-btn" id="settingsBtn" aria-label="Settings" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+
+  <!-- ── Onboarding Screen ── -->
+  <div class="screen" id="onboarding">
+    <div class="onboard-step" id="onboardStep1">
+      <h1 class="onboard-title">Rate Your Day</h1>
+      <p class="onboard-subtitle">The simplest mood tracker.<br>One slider. One optional note. Done.</p>
+      <button class="primary-btn" id="onboardNext1">Get Started</button>
+    </div>
+
+    <div class="onboard-step" id="onboardStep2" hidden>
+      <h2 style="font-size: 22px; font-weight: 700;">Evening reminder</h2>
+      <p class="onboard-subtitle">Get a gentle nudge to rate your day each evening.</p>
+      <div class="onboard-form">
+        <div class="time-row-with-toggle">
+          <label class="toggle">
+            <input type="checkbox" id="onboardNotifToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+          <div class="time-row" id="onboardNotifRow">
+            <label for="onboardNotifTime">Reminder time</label>
+            <input type="time" class="time-input" id="onboardNotifTime" value="21:00">
+          </div>
+        </div>
+      </div>
+      <button class="primary-btn" id="onboardEnable">Enable Notifications</button>
+      <button class="secondary-btn" id="onboardSkip">Skip for now</button>
+    </div>
+  </div>
+
+  <!-- ── Rating Screen (Main) ── -->
+  <div class="screen" id="ratingScreen" hidden>
+    <div class="screen-content">
+      <!-- Rating Input Area -->
+      <div class="rating-input" id="ratingInput">
+        <p class="prompt-text">How was today?</p>
+        <div class="rating-display" id="ratingDisplay">5</div>
+        <div class="slider-container">
+          <input type="range" class="rating-slider" id="ratingSlider" min="1" max="10" step="1" value="5" aria-label="Rate your day from 1 to 10">
+          <div class="slider-labels"><span>1</span><span>10</span></div>
+        </div>
+        <input type="text" class="note-input" id="noteInput" placeholder="What made today a 5? (optional)" maxlength="100" autocomplete="off">
+        <button class="save-btn" id="saveBtn">Save</button>
+      </div>
+
+      <!-- Post-Save View -->
+      <div class="post-save" id="postSave" hidden>
+        <p class="post-save-status" id="postSaveStatus">Saved</p>
+        <div class="post-save-rating" id="postSaveRating">5</div>
+        <div class="quote-card" id="quoteCard">
+          <p class="quote-text" id="quoteText"></p>
+        </div>
+        <div class="post-save-actions">
+          <button class="secondary-btn" id="rateAgainBtn">Rate Again</button>
+          <button class="secondary-btn" id="viewHistoryLink">View History</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── History Overlay (Calendar) ── -->
+  <div class="history-overlay" id="historyOverlay" hidden>
+    <div class="calendar-header">
+      <button class="calendar-nav-btn" id="prevMonth" aria-label="Previous month">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <span class="calendar-month-label" id="calendarMonthLabel">February 2026</span>
+      <button class="calendar-nav-btn" id="nextMonth" aria-label="Next month">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+      <button class="history-close" id="historyClose" aria-label="Close history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="calendar-body">
+      <div class="calendar-weekdays">
+        <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="calendar-average" id="calendarAverage"></div>
+    </div>
+  </div>
+
+  <!-- ── Day Detail Modal ── -->
+  <div class="detail-overlay" id="detailOverlay" hidden>
+    <div class="detail-dialog">
+      <p class="detail-date" id="detailDate"></p>
+      <p class="detail-rating" id="detailRating"></p>
+      <p class="detail-note" id="detailNote"></p>
+      <button class="detail-close" id="detailClose">Close</button>
+    </div>
+  </div>
+
+  <!-- ── Settings Overlay ── -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ── Settings Panel ── -->
+  <div class="panel" id="panel">
+    <button class="panel-close" id="panelClose" aria-label="Close settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <h2 class="panel-title">Settings</h2>
+
+    <!-- Notifications -->
+    <div class="setting-group">
+      <div class="section-label">Notifications</div>
+      <div class="notif-status" id="notifStatus"></div>
+      <div class="setting-row">
+        <div class="setting-label">Evening reminder</div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <input type="time" class="time-input" id="settingsNotifTime" value="21:00">
+          <label class="toggle">
+            <input type="checkbox" id="settingsNotifToggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appearance -->
+    <div class="setting-group">
+      <div class="section-label">Appearance</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">System Theme</div>
+          <div style="font-size: 12px; color: var(--text-tertiary); margin-top: 2px;">Match your device automatically</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="systemThemeToggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="setting-row" id="manualThemeRow" style="opacity: 0.3; pointer-events: none;">
+        <div>
+          <div class="setting-label" id="themeLabel">Light Mode</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="themeToggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Data -->
+    <div class="setting-group">
+      <div class="section-label">Data</div>
+      <button class="danger-btn" id="clearDataBtn">Clear All Data</button>
+    </div>
+  </div>
+
+  <!-- ── Confirm Dialog ── -->
+  <div class="confirm-overlay" id="confirmOverlay" hidden>
+    <div class="confirm-dialog">
+      <p class="confirm-title">Clear all data?</p>
+      <p class="confirm-text">This will delete all your ratings, notes, and settings. This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="confirm-cancel" id="confirmCancel">Cancel</button>
+        <button class="confirm-delete" id="confirmDelete">Delete All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── Quote Bank ──
+    const QUOTES = {
+      low: [
+        "Tough days build tough people. You made it through.",
+        "Even the longest night ends with sunrise.",
+        "It's okay to not be okay. Rest is productive too.",
+        "You showed up today, and that counts for something.",
+        "Bad days are just days that are bad — not a bad life.",
+        "Be gentle with yourself. You're doing the best you can.",
+        "Tomorrow is a blank page. You hold the pen.",
+        "This feeling is temporary. You are not.",
+        "Some days you just survive, and that's enough.",
+        "Every storm runs out of rain. Hang in there."
+      ],
+      mid: [
+        "An okay day is still a day well lived.",
+        "Not every day needs to be extraordinary.",
+        "Steady days are the foundation of a good life.",
+        "What small thing could tip tomorrow a little higher?",
+        "You're in the middle — and the middle is moving forward.",
+        "Ordinary days are what we miss most when they're gone.",
+        "A 5 today could be the setup for a 9 tomorrow.",
+        "There's quiet strength in an average day.",
+        "What's one thing you can look forward to tomorrow?",
+        "Progress doesn't always feel like progress."
+      ],
+      good: [
+        "A good day worth noticing. What made it click?",
+        "You're in a good rhythm. Keep riding it.",
+        "Take a moment to really absorb this feeling.",
+        "Good days deserve to be remembered. You just did.",
+        "What if you did more of whatever made today good?",
+        "Notice what went right — that's where your energy belongs.",
+        "A solid day. Let that satisfaction sink in.",
+        "Gratitude turns what we have into enough.",
+        "You're building momentum. Feel it?",
+        "The best days are often quieter than we expect."
+      ],
+      great: [
+        "What an amazing day! Soak in every bit of it.",
+        "Days like this are what it's all about. Savor it.",
+        "You're glowing. Remember this feeling.",
+        "Gratitude tip: who helped make today so good?",
+        "A great day — you earned this. Celebrate it.",
+        "Bottle this energy. You'll want it on a rainy day.",
+        "What a gift today was. Let yourself feel grateful.",
+        "Peak days like this remind you what's possible.",
+        "Take a deep breath. You're exactly where you need to be.",
+        "This is the good life. Right here, right now."
+      ]
+    };
+
+    function getQuoteTier(rating) {
+      if (rating <= 3) return "low";
+      if (rating <= 5) return "mid";
+      if (rating <= 7) return "good";
+      return "great";
+    }
+
+    function getRandomQuote(rating) {
+      const tier = getQuoteTier(rating);
+      const quotes = QUOTES[tier];
+      return quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    // ── Utilities ──
+    function getDateKey(date) {
+      const d = date || new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDateDisplay(dateKey) {
+      const d = new Date(dateKey + "T12:00:00");
+      return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    }
+
+    function getRatingColor(rating) {
+      const colors = {
+        1:  "#E8857A",
+        2:  "#E4907E",
+        3:  "#E09E7A",
+        4:  "#D4B062",
+        5:  "#C4B86E",
+        6:  "#7EBFAD",
+        7:  "#6EB89E",
+        8:  "#6DB88B",
+        9:  "#63B384",
+        10: "#5DAF7E"
+      };
+      return colors[rating] || colors[5];
+    }
+
+    function getRatingTextColor(rating) {
+      return rating <= 5 ? "#3A2A20" : "#FFFFFF";
+    }
+
+    // ── Storage ──
+    function getEntries() {
+      const raw = localStorage.getItem("ryd-entries");
+      return raw ? JSON.parse(raw) : {};
+    }
+
+    function saveEntries(entries) {
+      localStorage.setItem("ryd-entries", JSON.stringify(entries));
+    }
+
+    function getEntry(dateKey) {
+      return getEntries()[dateKey] || null;
+    }
+
+    function saveEntry(entry) {
+      const entries = getEntries();
+      entries[entry.date] = entry;
+      saveEntries(entries);
+    }
+
+    function getSettings() {
+      const raw = localStorage.getItem("ryd-settings");
+      const defaults = { notificationTime: "21:00", notificationsEnabled: false };
+      if (!raw) return defaults;
+      return { ...defaults, ...JSON.parse(raw) };
+    }
+
+    function saveSettings(settings) {
+      localStorage.setItem("ryd-settings", JSON.stringify(settings));
+    }
+
+    function isOnboarded() {
+      return localStorage.getItem("ryd-onboarded") === "true";
+    }
+
+    // ── Rating UI ──
+    const slider = document.getElementById("ratingSlider");
+    const display = document.getElementById("ratingDisplay");
+    const noteInput = document.getElementById("noteInput");
+    const saveBtn = document.getElementById("saveBtn");
+
+    function updateRatingUI(value) {
+      const rating = parseInt(value);
+      const color = getRatingColor(rating);
+      const textColor = getRatingTextColor(rating);
+
+      // Update number display
+      display.textContent = rating;
+      display.style.color = color;
+
+      // Update CSS variable for thumb border
+      document.documentElement.style.setProperty("--rating-color", color);
+
+      // Update slider track fill
+      const pct = ((rating - 1) / 9) * 100;
+      slider.style.background = `linear-gradient(to right, ${color} 0%, ${color} ${pct}%, var(--input-bg) ${pct}%, var(--input-bg) 100%)`;
+
+      // Update note placeholder
+      noteInput.placeholder = `What made today a ${rating}? (optional)`;
+
+      // Update save button color
+      saveBtn.style.backgroundColor = color;
+      saveBtn.style.color = textColor;
+    }
+
+    slider.addEventListener("input", () => updateRatingUI(slider.value));
+
+    // ── Same-Day Handling ──
+    function renderRatingScreen() {
+      const todayKey = getDateKey(new Date());
+      const existing = getEntry(todayKey);
+
+      // Always show input area, hide post-save
+      hidePostSave();
+
+      if (existing) {
+        slider.value = existing.rating;
+        noteInput.value = existing.note || "";
+        saveBtn.textContent = "Update";
+      } else {
+        slider.value = 5;
+        noteInput.value = "";
+        saveBtn.textContent = "Save";
+      }
+
+      updateRatingUI(slider.value);
+    }
+
+    // ── Post-Save Elements ──
+    const ratingInput = document.getElementById("ratingInput");
+    const postSave = document.getElementById("postSave");
+
+    function showPostSave(rating, isUpdate) {
+      const color = getRatingColor(rating);
+
+      // Set post-save content
+      document.getElementById("postSaveStatus").textContent = isUpdate ? "Updated" : "Saved";
+      document.getElementById("postSaveRating").textContent = rating;
+      document.getElementById("postSaveRating").style.color = color;
+      document.getElementById("quoteText").textContent = getRandomQuote(rating);
+      document.getElementById("quoteCard").style.borderLeftColor = color;
+
+      // Transition views
+      ratingInput.hidden = true;
+      postSave.hidden = false;
+    }
+
+    function hidePostSave() {
+      postSave.hidden = true;
+      ratingInput.hidden = false;
+    }
+
+    // ── Save Entry ──
+    saveBtn.addEventListener("click", () => {
+      const now = new Date();
+      const isUpdate = saveBtn.textContent === "Update";
+      const rating = parseInt(slider.value);
+      const entry = {
+        date: getDateKey(now),
+        rating: rating,
+        note: noteInput.value.trim().slice(0, 100),
+        timestamp: now.toISOString()
+      };
+      saveEntry(entry);
+      showPostSave(rating, isUpdate);
+    });
+
+    // ── Rate Again ──
+    document.getElementById("rateAgainBtn").addEventListener("click", () => {
+      // Delete today's entry
+      const todayKey = getDateKey(new Date());
+      const entries = getEntries();
+      delete entries[todayKey];
+      saveEntries(entries);
+
+      // Reset to fresh state
+      slider.value = 5;
+      noteInput.value = "";
+      saveBtn.textContent = "Save";
+      updateRatingUI(5);
+      hidePostSave();
+    });
+
+    // ── Calendar ──
+    let calendarDate = new Date();
+
+    function renderCalendar() {
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      const entries = getEntries();
+      const grid = document.getElementById("calendarGrid");
+      const label = document.getElementById("calendarMonthLabel");
+      const avgEl = document.getElementById("calendarAverage");
+      const todayKey = getDateKey(new Date());
+
+      // Set month label
+      label.textContent = calendarDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+      // Calculate first day offset (Monday = 0)
+      const firstDay = new Date(year, month, 1);
+      let startDow = firstDay.getDay() - 1;
+      if (startDow < 0) startDow = 6;
+
+      // Number of days in month
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      // Build grid
+      grid.innerHTML = "";
+
+      // Empty cells for offset
+      for (let i = 0; i < startDow; i++) {
+        const empty = document.createElement("div");
+        empty.className = "calendar-day empty";
+        grid.appendChild(empty);
+      }
+
+      // Day cells
+      let ratingSum = 0;
+      let ratingCount = 0;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const entry = entries[dateKey];
+        const cell = document.createElement("div");
+        cell.className = "calendar-day";
+        cell.textContent = day;
+
+        const isFuture = dateKey > todayKey;
+        const isToday = dateKey === todayKey;
+
+        if (isToday) cell.classList.add("today");
+
+        if (isFuture) {
+          cell.classList.add("future");
+        } else if (entry && entry.rating) {
+          const color = getRatingColor(entry.rating);
+          cell.style.backgroundColor = color;
+          cell.style.color = getRatingTextColor(entry.rating);
+          ratingSum += entry.rating;
+          ratingCount++;
+          cell.addEventListener("click", () => showDayDetail(dateKey, entry));
+        } else {
+          cell.classList.add("no-entry");
+          if (!isFuture) {
+            cell.addEventListener("click", () => showDayDetail(dateKey, null));
+          }
+        }
+
+        grid.appendChild(cell);
+      }
+
+      // Monthly average
+      if (ratingCount > 0) {
+        const avg = (ratingSum / ratingCount).toFixed(1);
+        avgEl.innerHTML = `This month: <strong>${avg}</strong> average (${ratingCount} day${ratingCount !== 1 ? "s" : ""})`;
+      } else {
+        avgEl.textContent = "No entries this month";
+      }
+    }
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      calendarDate.setMonth(calendarDate.getMonth() - 1);
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      calendarDate.setMonth(calendarDate.getMonth() + 1);
+      renderCalendar();
+    });
+
+    // ── Day Detail Modal ──
+    function showDayDetail(dateKey, entry) {
+      const overlay = document.getElementById("detailOverlay");
+      document.getElementById("detailDate").textContent = formatDateDisplay(dateKey);
+
+      if (entry && entry.rating) {
+        const color = getRatingColor(entry.rating);
+        document.getElementById("detailRating").textContent = entry.rating;
+        document.getElementById("detailRating").style.color = color;
+        document.getElementById("detailNote").textContent = entry.note || "No note";
+        document.getElementById("detailNote").style.fontStyle = entry.note ? "italic" : "normal";
+      } else {
+        document.getElementById("detailRating").textContent = "\u2014";
+        document.getElementById("detailRating").style.color = "var(--text-tertiary)";
+        document.getElementById("detailNote").textContent = "No rating recorded";
+        document.getElementById("detailNote").style.fontStyle = "normal";
+      }
+
+      overlay.hidden = false;
+    }
+
+    document.getElementById("detailClose").addEventListener("click", () => {
+      document.getElementById("detailOverlay").hidden = true;
+    });
+
+    document.getElementById("detailOverlay").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) {
+        document.getElementById("detailOverlay").hidden = true;
+      }
+    });
+
+    // ── History Navigation ──
+    function openHistory() {
+      calendarDate = new Date();
+      renderCalendar();
+      document.getElementById("historyOverlay").hidden = false;
+    }
+
+    document.getElementById("historyBtn").addEventListener("click", openHistory);
+    document.getElementById("viewHistoryLink").addEventListener("click", openHistory);
+
+    document.getElementById("historyClose").addEventListener("click", () => {
+      document.getElementById("historyOverlay").hidden = true;
+    });
+
+    // ── Onboarding ──
+    document.getElementById("onboardNext1").addEventListener("click", () => {
+      document.getElementById("onboardStep1").hidden = true;
+      document.getElementById("onboardStep2").hidden = false;
+    });
+
+    document.getElementById("onboardNotifToggle").addEventListener("change", (e) => {
+      document.getElementById("onboardNotifRow").classList.toggle("disabled", !e.target.checked);
+    });
+
+    document.getElementById("onboardEnable").addEventListener("click", async () => {
+      const time = document.getElementById("onboardNotifTime").value || "21:00";
+      const wantNotifs = document.getElementById("onboardNotifToggle").checked;
+
+      if (wantNotifs && "Notification" in window) {
+        const permission = await Notification.requestPermission();
+        saveSettings({ notificationTime: time, notificationsEnabled: permission === "granted" });
+      } else {
+        saveSettings({ notificationTime: time, notificationsEnabled: false });
+      }
+      finishOnboarding();
+    });
+
+    document.getElementById("onboardSkip").addEventListener("click", () => {
+      saveSettings({ notificationTime: "21:00", notificationsEnabled: false });
+      finishOnboarding();
+    });
+
+    function finishOnboarding() {
+      localStorage.setItem("ryd-onboarded", "true");
+      renderState();
+      scheduleNotification();
+    }
+
+    // ── Notifications ──
+    let notifTimer = null;
+
+    function scheduleNotification() {
+      if (notifTimer) { clearTimeout(notifTimer); notifTimer = null; }
+      const settings = getSettings();
+      if (!settings.notificationsEnabled) return;
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+      const [hours, minutes] = settings.notificationTime.split(":").map(Number);
+      const now = new Date();
+      const target = new Date();
+      target.setHours(hours, minutes, 0, 0);
+      if (target <= now) target.setDate(target.getDate() + 1);
+
+      notifTimer = setTimeout(() => {
+        const todayEntry = getEntry(getDateKey(new Date()));
+        if (!todayEntry) {
+          new Notification("Rate Your Day", {
+            body: "How was today?",
+            icon: "icon-192.png"
+          });
+        }
+        scheduleNotification();
+      }, target - now);
+    }
+
+    function setNotifStatus(msg) {
+      document.getElementById("notifStatus").textContent = msg;
+    }
+
+    // ── Settings Panel ──
+    const overlay = document.getElementById("overlay");
+    const panel = document.getElementById("panel");
+
+    function openSettings() {
+      const settings = getSettings();
+      document.getElementById("settingsNotifTime").value = settings.notificationTime;
+      document.getElementById("settingsNotifToggle").checked = settings.notificationsEnabled;
+      updateThemeUI();
+      overlay.classList.add("open");
+      panel.classList.add("open");
+    }
+
+    function closeSettings() {
+      overlay.classList.remove("open");
+      panel.classList.remove("open");
+    }
+
+    document.getElementById("settingsBtn").addEventListener("click", openSettings);
+    overlay.addEventListener("click", closeSettings);
+    document.getElementById("panelClose").addEventListener("click", closeSettings);
+
+    // Settings: notification toggle
+    document.getElementById("settingsNotifToggle").addEventListener("change", async () => {
+      const toggle = document.getElementById("settingsNotifToggle");
+      const settings = getSettings();
+
+      if (toggle.checked) {
+        if (!("Notification" in window)) {
+          setNotifStatus("Notifications not supported in this browser.");
+          toggle.checked = false;
+          return;
+        }
+        if (Notification.permission !== "granted") {
+          const permission = await Notification.requestPermission();
+          if (permission !== "granted") {
+            setNotifStatus("Permission denied. Check browser settings.");
+            toggle.checked = false;
+            return;
+          }
+        }
+        setNotifStatus("");
+        settings.notificationsEnabled = true;
+      } else {
+        settings.notificationsEnabled = false;
+        setNotifStatus("");
+      }
+
+      saveSettings(settings);
+      scheduleNotification();
+    });
+
+    // Settings: time change
+    document.getElementById("settingsNotifTime").addEventListener("change", () => {
+      const settings = getSettings();
+      settings.notificationTime = document.getElementById("settingsNotifTime").value;
+      saveSettings(settings);
+      scheduleNotification();
+    });
+
+    // Settings: theme system (three-state: system / light / dark)
+    let themeMode = localStorage.getItem("ryd-theme") || "system";
+    const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const themeToggle = document.getElementById("themeToggle");
+    const systemThemeToggle = document.getElementById("systemThemeToggle");
+    const manualThemeRow = document.getElementById("manualThemeRow");
+
+    function getEffectiveTheme() {
+      if (themeMode === "system") return systemDarkQuery.matches ? "dark" : "light";
+      return themeMode;
+    }
+
+    function applyTheme() {
+      const effective = getEffectiveTheme();
+      document.body.classList.toggle("dark", effective === "dark");
+      document.querySelector('meta[name="theme-color"]').content = effective === "dark" ? "#1A1A1A" : "#FAFAFA";
+      updateRatingUI(slider.value);
+    }
+
+    function updateThemeUI() {
+      const isSystem = themeMode === "system";
+      systemThemeToggle.checked = isSystem;
+      manualThemeRow.style.opacity = isSystem ? "0.3" : "1";
+      manualThemeRow.style.pointerEvents = isSystem ? "none" : "auto";
+      const effective = getEffectiveTheme();
+      themeToggle.checked = effective === "dark";
+      document.getElementById("themeLabel").textContent = effective === "dark" ? "Dark Mode" : "Light Mode";
+    }
+
+    systemDarkQuery.addEventListener("change", () => {
+      if (themeMode === "system") {
+        applyTheme();
+        updateThemeUI();
+      }
+    });
+
+    systemThemeToggle.addEventListener("change", () => {
+      themeMode = systemThemeToggle.checked ? "system" : getEffectiveTheme();
+      localStorage.setItem("ryd-theme", themeMode);
+      applyTheme();
+      updateThemeUI();
+    });
+
+    themeToggle.addEventListener("change", () => {
+      themeMode = themeToggle.checked ? "dark" : "light";
+      localStorage.setItem("ryd-theme", themeMode);
+      applyTheme();
+      updateThemeUI();
+    });
+
+    // Settings: clear data
+    document.getElementById("clearDataBtn").addEventListener("click", () => {
+      document.getElementById("confirmOverlay").hidden = false;
+    });
+
+    document.getElementById("confirmCancel").addEventListener("click", () => {
+      document.getElementById("confirmOverlay").hidden = true;
+    });
+
+    document.getElementById("confirmDelete").addEventListener("click", () => {
+      localStorage.removeItem("ryd-entries");
+      localStorage.removeItem("ryd-settings");
+      localStorage.removeItem("ryd-onboarded");
+      localStorage.removeItem("ryd-theme");
+      document.getElementById("confirmOverlay").hidden = true;
+      closeSettings();
+      themeMode = "system";
+      applyTheme();
+      updateThemeUI();
+      renderState();
+    });
+
+    document.getElementById("confirmOverlay").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) {
+        document.getElementById("confirmOverlay").hidden = true;
+      }
+    });
+
+    // ── Screen State ──
+    function renderState() {
+      if (!isOnboarded()) {
+        document.getElementById("onboarding").hidden = false;
+        document.getElementById("ratingScreen").hidden = true;
+        document.getElementById("settingsBtn").hidden = true;
+        document.getElementById("historyBtn").hidden = true;
+        return;
+      }
+
+      document.getElementById("onboarding").hidden = true;
+      document.getElementById("ratingScreen").hidden = false;
+      document.getElementById("settingsBtn").hidden = false;
+      document.getElementById("historyBtn").hidden = false;
+      renderRatingScreen();
+    }
+
+    // ── Visibility Change ──
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && isOnboarded()) {
+        renderRatingScreen();
+        scheduleNotification();
+      }
+    });
+
+    // ── Service Worker ──
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    // ── Initialize ──
+    function init() {
+      // Theme
+      applyTheme();
+
+      // Render current state
+      renderState();
+
+      // Schedule notifications
+      if (isOnboarded()) {
+        scheduleNotification();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
